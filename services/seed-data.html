@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generate QR & Seed Data - Jimpitan RW 08</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        h1, h2 { text-align: center; }
+        .header { text-align: center; margin-bottom: 10px; color: #333; }
+        .status-box {
+            background: #000; color: #0f0; padding: 15px; margin: 20px auto;
+            max-width: 600px; border-radius: 8px; font-family: monospace;
+            max-height: 300px; overflow-y: auto; font-size: 13px;
+        }
+        .log-success { color: #0f0; }
+        .log-error { color: #f00; }
+        .log-info { color: #ff0; }
+        .btn {
+            background: #000; color: #fff; padding: 15px 30px; border: none;
+            font-size: 16px; cursor: pointer; margin: 10px; border-radius: 5px;
+        }
+        .btn:hover { opacity: 0.8; }
+        .btn-green { background: #0a0; }
+        .btn-blue { background: #00f; }
+        .btn-container { text-align: center; margin: 20px 0; }
+        .rt-section { margin: 30px 0; }
+        .rt-title { 
+            background: #000; color: #fff; padding: 10px 20px; 
+            font-size: 18px; text-align: center; margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 12px; 
+        }
+        .card { 
+            background: white; border: 2px solid #000; 
+            padding: 8px; text-align: center;
+        }
+        .card .nama { font-size: 12px; font-weight: bold; margin: 5px 0; }
+        .card .id { font-size: 10px; color: #555; margin: 2px 0; }
+        .card .alamat { font-size: 10px; color: #777; margin: 2px 0; }
+        .card .status { font-size: 10px; margin: 3px 0; }
+        .status-ok { color: #0a0; }
+        .status-err { color: #f00; }
+        .qr-div { display: flex; justify-content: center; margin: 5px 0; }
+        @media print {
+            body { background: white; }
+            .grid { grid-template-columns: repeat(2, 1fr); }
+            .status-box, .btn-container { display: none; }
+        }
+    </style>
+</head>
+<body>
+<h1>📷 QR CODE JIMPITAN + INPUT DATABASE</h1>
+<div class="header">
+    <h2>RW 08 - Total 59 Kepala Keluarga</h2>
+    <p>RT 02: 36 KK | RT 03: 23 KK</p>
+</div>
+
+<div class="btn-container">
+    <button class="btn btn-green" onclick="seedToFirebase()">📤 INPUT DATA KE FIREBASE</button>
+    <button class="btn btn-blue" onclick="window.print()">🖨️ PRINT QR CODE</button>
+</div>
+
+<div class="status-box" id="logBox">
+    <span class="log-info">⚡ Menunggu... Klik "INPUT DATA KE FIREBASE" untuk mulai</span>
+    <br><span class="log-info">📋 Pastikan config Firebase sudah diisi dengan benar!</span>
+</div>
+
+<div id="content"></div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getFirestore, doc, setDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+// ⚠️⚠️⚠️ GANTI DENGAN CONFIG FIREBASE ANDA! ⚠️⚠️⚠️
+const firebaseConfig = {
+  apiKey: "AIzaSyAXLcaQ5RDRH6-Cl_8EnPJM2iOlDqmOLo8",
+  authDomain: "jimpitan-app-923c5.firebaseapp.com",
+  projectId: "jimpitan-app-923c5",
+  storageBucket: "jimpitan-app-923c5.firebasestorage.app",
+  messagingSenderId: "409166587393",
+  appId: "1:409166587393:web:f5ed11d8a2d0b9ae798200"
+};
+
+let app, db;
+
+try {
+  app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+  console.log('✅ Firebase initialized');
+} catch (error) {
+  console.error('❌ Firebase init error:', error);
+}
+
+// Export untuk digunakan di script biasa
+window.db = db;
+window.doc = doc;
+window.setDoc = setDoc;
+window.writeBatch = writeBatch;
+</script>
+
+<!-- QR Code Library -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<script>
+// DATA KK - RW 08
+const kkData = [
+  // RT 02 (36 KK)
+  { nama: "Ibu Parti", rt: "02" },
+  { nama: "Ibu Panti", rt: "02" },
+  { nama: "Bp. Satino", rt: "02" },
+  { nama: "Bp. Tikno", rt: "02" },
+  { nama: "Bp. Aris/ Ibu Daryanti", rt: "02" },
+  { nama: "Bp. Tino", rt: "02" },
+  { nama: "Bp. Yatno/ Ibu Karmi", rt: "02" },
+  { nama: "Bp. Kardi", rt: "02" },
+  { nama: "Bp. Kaseman", rt: "02" },
+  { nama: "Ibu Dwi", rt: "02" },
+  { nama: "Bp. Dwi Nurcahyo", rt: "02" },
+  { nama: "Bp. Jumadi", rt: "02" },
+  { nama: "Bp. Heri", rt: "02" },
+  { nama: "Bp. Yatno (Tengah)", rt: "02" },
+  { nama: "Bp. Kasimo", rt: "02" },
+  { nama: "Ibu Kaseni", rt: "02" },
+  { nama: "Bp. Aris/ Ibu Retno", rt: "02" },
+  { nama: "Bp. Kasino", rt: "02" },
+  { nama: "Bp. Sriyadi", rt: "02" },
+  { nama: "Ibu. Tarmi", rt: "02" },
+  { nama: "Bp. Timin", rt: "02" },
+  { nama: "Bp. Yanto", rt: "02" },
+  { nama: "Bp. Ari/Wahyuni", rt: "02" },
+  { nama: "Bp. Harto", rt: "02" },
+  { nama: "Bp. Lardi", rt: "02" },
+  { nama: "Bp. Dayu", rt: "02" },
+  { nama: "Ibu Parni", rt: "02" },
+  { nama: "Bp. Sugiyanto", rt: "02" },
+  { nama: "Bp. Sugiyatno", rt: "02" },
+  { nama: "Bp. Waluyo", rt: "02" },
+  { nama: "Bp. Dayu", rt: "02" },
+  { nama: "Ibu. Parni", rt: "02" },
+  { nama: "Bp. Dimin", rt: "02" },
+  { nama: "Bp. Marijo", rt: "02" },
+  
+  
+  
+  
+  
+  // RT 03 (23 KK)
+  { nama: "Ibu. Supar", rt: "03" },
+  { nama: "Ibu Poniah", rt: "03" },
+  { nama: "Bp. Sumar", rt: "03" },
+  { nama: "Bp. Lasiman (Sdr Purwoko)", rt: "03" },
+  { nama: "Bp. Sunarto", rt: "03" },
+  { nama: "Bp. Joko Sukatno", rt: "03" },
+  { nama: "Ibu. Sumi", rt: "03" },
+  { nama: "Sdr. Bayu", rt: "03" },
+  { nama: "Bp. Giyatno", rt: "03" },
+  { nama: "Bp. Mariyo", rt: "03" },
+  { nama: "Bp. Suratmo", rt: "03" },
+  { nama: "Bp. Sugimo", rt: "03" },
+  { nama: "Bp. Heri/Veris", rt: "03" },
+  { nama: "Bp. Warno", rt: "03" },
+];
+
+const RW = "08";
+const TOTAL = kkData.length;
+let seedStatus = {}; // Track status input
+
+// ==========================================
+// FUNGSI INPUT KE FIREBASE
+// ==========================================
+window.seedToFirebase = async function() {
+  const logBox = document.getElementById('logBox');
+  
+  if (!window.db) {
+    logBox.innerHTML = '<span class="log-error">❌ Firebase belum terhubung! Cek config di script.</span>';
+    return;
+  }
+  
+  logBox.innerHTML = '<span class="log-info">🔄 Mulai input data ke Firestore...</span><br>';
+  logBox.innerHTML += `<span class="log-info">📦 Collection: kepala_keluarga</span><br>`;
+  logBox.innerHTML += `<span class="log-info">📊 Total: ${TOTAL} dokumen</span><br><br>`;
+  
+  let success = 0;
+  let failed = 0;
+  
+  for (let i = 0; i < kkData.length; i++) {
+    const index = i + 1;
+    const id = `KK${String(index).padStart(3, '0')}`;
+    const { nama, rt } = kkData[i];
+    const alamat = `RW ${RW} RT ${rt}`;
+    
+    try {
+      await window.setDoc(window.doc(window.db, 'kepala_keluarga', id), {
+        nama: nama,
+        alamat: alamat,
+        rt: rt,
+        rw: RW,
+        index: index
+      });
+      
+      seedStatus[id] = 'ok';
+      logBox.innerHTML += `<span class="log-success">✅ ${id}</span> - ${nama} - ${alamat}<br>`;
+      success++;
+      
+      // Update QR card status
+      const statusEl = document.getElementById(`status-${id}`);
+      if (statusEl) {
+        statusEl.textContent = '✅ SUDAH DI DATABASE';
+        statusEl.className = 'status status-ok';
+      }
+      
+    } catch (error) {
+      seedStatus[id] = 'error';
+      logBox.innerHTML += `<span class="log-error">❌ ${id}</span> - ${nama} - Error: ${error.message}<br>`;
+      failed++;
+      
+      const statusEl = document.getElementById(`status-${id}`);
+      if (statusEl) {
+        statusEl.textContent = '❌ GAGAL';
+        statusEl.className = 'status status-err';
+      }
+    }
+    
+    // Scroll log ke bawah
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+  
+  logBox.innerHTML += `<br><span class="log-info">=================================</span><br>`;
+  logBox.innerHTML += `<span class="log-success">✅ BERHASIL: ${success} KK</span><br>`;
+  if (failed > 0) {
+    logBox.innerHTML += `<span class="log-error">❌ GAGAL: ${failed} KK</span><br>`;
+  }
+  logBox.innerHTML += `<span class="log-info">📊 TOTAL: ${TOTAL} KK</span><br>`;
+  logBox.innerHTML += `<span class="log-info">📍 Collection: kepala_keluarga</span><br>`;
+  logBox.innerHTML += `<span class="log-info">🔗 Cek di: Firebase Console > Firestore Database</span><br>`;
+  
+  logBox.scrollTop = logBox.scrollHeight;
+  
+  if (success === TOTAL) {
+    alert('✅ SEMUA DATA BERHASIL DIINPUT!\n\n59 KK sudah tersimpan di Firestore.');
+  }
+};
+
+// ==========================================
+// GENERATE QR CODE + TAMPILAN
+// ==========================================
+const content = document.getElementById('content');
+const rt02 = kkData.filter(k => k.rt === "02");
+const rt03 = kkData.filter(k => k.rt === "03");
+
+function generateSection(rtNumber, data, startIndex) {
+  const section = document.createElement('div');
+  section.className = 'rt-section';
+  
+  const title = document.createElement('div');
+  title.className = 'rt-title';
+  title.textContent = `RT ${rtNumber} - ${data.length} KK`;
+  section.appendChild(title);
+  
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  
+  data.forEach((item, i) => {
+    const globalIndex = startIndex + i;
+    const id = `KK${String(globalIndex + 1).padStart(3, '0')}`;
+    const alamat = `RW ${RW} RT ${item.rt}`;
+    
+    const card = document.createElement('div');
+    card.className = 'card';
+    
+    // QR Code
+    const qrDiv = document.createElement('div');
+    qrDiv.className = 'qr-div';
+    card.appendChild(qrDiv);
+    
+    // Nama
+    const nama = document.createElement('div');
+    nama.className = 'nama';
+    nama.textContent = item.nama;
+    card.appendChild(nama);
+    
+    // ID
+    const idEl = document.createElement('div');
+    idEl.className = 'id';
+    idEl.textContent = id;
+    card.appendChild(idEl);
+    
+    // Alamat
+    const alamatEl = document.createElement('div');
+    alamatEl.className = 'alamat';
+    alamatEl.textContent = alamat;
+    card.appendChild(alamatEl);
+    
+    // Status input
+    const statusEl = document.createElement('div');
+    statusEl.className = 'status';
+    statusEl.id = `status-${id}`;
+    statusEl.textContent = '⬜ BELUM INPUT';
+    statusEl.style.color = '#888';
+    card.appendChild(statusEl);
+    
+    grid.appendChild(card);
+    
+    // Generate QR (isi = ID KK saja)
+    new QRCode(qrDiv, {
+      text: id,
+      width: 80,
+      height: 80,
+    });
+  });
+  
+  section.appendChild(grid);
+  return section;
+}
+
+content.appendChild(generateSection("02", rt02, 0));
+content.appendChild(generateSection("03", rt03, 36));
+
+// Total
+const totalDiv = document.createElement('p');
+totalDiv.style.cssText = 'text-align: center; font-weight: bold; font-size: 18px; margin-top: 30px;';
+totalDiv.textContent = `Total: ${kkData.length} KK | RW ${RW} | RT 02: ${rt02.length} | RT 03: ${rt03.length}`;
+content.appendChild(totalDiv);
+</script>
+</body>
+</html>

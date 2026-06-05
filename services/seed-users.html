@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head><title>Seed Users</title></head>
+<body>
+<h1>Mengisi Data Users...</h1>
+<div id="log"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getFirestore, doc, setDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+// ⚠️ GANTI dengan config Firebase Anda!
+const firebaseConfig = {
+  apiKey: "AIzaSyAXLcaQ5RDRH6-Cl_8EnPJM2iOlDqmOLo8",
+  authDomain: "jimpitan-app-923c5.firebaseapp.com",
+  projectId: "jimpitan-app-923c5",
+  storageBucket: "jimpitan-app-923c5.firebasestorage.app",
+  messagingSenderId: "409166587393",
+  appId: "1:409166587393:web:f5ed11d8a2d0b9ae798200"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const log = document.getElementById('log');
+
+const users = [
+  'Mamad', 'Gustam', 'Kaka', 'Yafet', 'Lambang', 'Nayan', 'Sasan', 
+  'Iyus', 'Desi', 'Andri', 'Sutris', 'Bintang', 'Dika'
+];
+
+const PASSWORD = 'Rembad';
+
+async function seedUsers() {
+  for (const nama of users) {
+    const id = nama.toLowerCase();
+    try {
+      await setDoc(doc(db, 'users', id), {
+        nama: nama,
+        password: PASSWORD,
+        role: 'petugas',
+        createdAt: new Date().toISOString()
+      });
+      log.innerHTML += `✅ ${nama}<br>`;
+    } catch (error) {
+      log.innerHTML += `❌ ${nama}: ${error.message}<br>`;
+    }
+  }
+  log.innerHTML += '<h2>✅ SELESAI! 13 Users berhasil ditambahkan</h2>';
+}
+
+seedUsers();
+</script>
+</body>
+</html>

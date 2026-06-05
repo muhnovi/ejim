@@ -1,0 +1,82 @@
+{
+  "expo": {
+    "name": "E-Jimpitan",
+    "slug": "jimpitan-app",
+    "version": "1.0.1",
+    "scheme": "jimpitanappredirect",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#000000"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "e.jimpitan.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Aplikasi membutuhkan kamera untuk scan QR Code dan foto berita",
+        "NSPhotoLibraryUsageDescription": "Aplikasi membutuhkan akses galeri untuk upload foto berita",
+        "NSPhotoLibraryAddUsageDescription": "Aplikasi membutuhkan izin untuk menyimpan foto",
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        },
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "e.jimpitan.app",
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#000000"
+      }
+    },
+    "plugins": [
+      "expo-file-system",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Izinkan aplikasi mengakses galeri untuk upload foto berita?",
+          "cameraPermission": "Izinkan aplikasi menggunakan kamera untuk foto berita?"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#000000",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true,
+            "compileSdkVersion": 35,
+            "targetSdkVersion": 35,
+            "minSdkVersion": 24
+          }
+        }
+      ],
+      "expo-web-browser",
+      "@react-native-google-signin/google-signin"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "bc329a5b-6eaa-4627-8f3d-7276fc19ed99"
+      }
+    }
+  }
+}
